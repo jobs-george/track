@@ -1,0 +1,9 @@
+
+# type(scope): summary   (imperative, at most 72 characters, no full stop)
+# Types: feat fix docs test refactor perf build ci chore (+ extra_types in tracking.toml)
+#
+# Body: why the change was needed and what it does, wrapped at 72.
+#
+# Refs: CAMP-NN/Pn, ISSUE-NNNN   (tracking IDs go here, never in the subject)
+#
+# No AI attribution: no co-author trailers for AI tools, no "Generated with" footers.

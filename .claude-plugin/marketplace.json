@@ -1,0 +1,15 @@
+{
+  "name": "track",
+  "description": "track: plain-file working memory for projects run with AI coding agents.",
+  "owner": {
+    "name": "jobs-george",
+    "url": "https://github.com/jobs-george"
+  },
+  "plugins": [
+    {
+      "name": "track",
+      "source": "./",
+      "description": "Plain-file working memory for agent projects (campaigns, issues, decisions, handoffs)."
+    }
+  ]
+}

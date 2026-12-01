@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Configure git for the tests
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.com"
+          git config --global init.defaultBranch main
+      - name: Unit and acceptance tests
+        run: python -m unittest discover tests -v
+      - name: Lint this repository's own tracking
+        shell: bash
+        run: sh tracking/bin/track lint && sh tracking/bin/track board --check
+      - name: Vendored copy matches the source
+        shell: bash
+        run: cmp track/track.py tracking/bin/track.py
+      - name: Pull request title follows the conventions
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python track/track.py pr-check --title "$TITLE" --body "$BODY"

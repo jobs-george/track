@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs track.py (next to this file) with Python 3.11 or newer.
+# Set TRACK_PYTHON to choose the interpreter explicitly.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+check='import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'
+
+if [ -n "$TRACK_PYTHON" ]; then
+  exec "$TRACK_PYTHON" "$here/track.py" "$@"
+fi
+for py in python3.13 python3.12 python3.11 python python3; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c "$check" >/dev/null 2>&1; then
+    exec "$py" "$here/track.py" "$@"
+  fi
+done
+if command -v py >/dev/null 2>&1 && py -3 -c "$check" >/dev/null 2>&1; then
+  exec py -3 "$here/track.py" "$@"
+fi
+echo "track: needs Python 3.11 or newer. Install it, load it (e.g. 'module load python'), or set TRACK_PYTHON." >&2
+echo "track: to skip a git hook once (only if you must): git commit --no-verify" >&2
+exit 127

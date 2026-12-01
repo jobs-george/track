@@ -1,0 +1,33 @@
+{
+  "description": "track adapter: inject status at session start, steer compaction, block AI attribution in commits and PRs.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "shell": "bash", "timeout": 30,
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" session-start" }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          { "type": "command", "shell": "bash", "timeout": 10,
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" pre-compact" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "shell": "bash", "timeout": 30, "if": "Bash(git commit *)",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" guard" },
+          { "type": "command", "shell": "bash", "timeout": 30, "if": "Bash(gh pr *)",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" guard" }
+        ]
+      }
+    ]
+  }
+}

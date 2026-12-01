@@ -1,0 +1,39 @@
+# track configuration. The protocol is in README.md, the git rules in GIT.md.
+schema = 1
+mode = "committed"   # "committed", or "local" (kept out of git, for repositories you don't own)
+
+[project]
+name = "track"
+# Files that readers outside the project see. Internal IDs (CAMP-01, ...) found in
+# them are reported by `track lint` as warnings. Glob patterns, relative to the repo root.
+deliverables = []
+# Examples: ["README.md", "reports/**/*.md", "paper/**/*.tex", "docs/**/*.qmd"]
+
+[git]
+subject = "conventional"   # "conventional" = type(scope): summary; "off" = no subject check
+default_branch = "main"
+protect_default = true     # refuse commits on the default branch (the first commit is allowed)
+prs = true                 # does work reach the default branch through pull requests?
+# The command that must pass before a phase or PR counts as done. Examples:
+#   'pytest'   'ctest --test-dir build'   'Rscript -e "devtools::check()"'   'quarto render'
+check = 'python -m unittest discover tests'
+# Commit types on top of: feat fix docs test refactor perf build ci chore
+extra_types = []
+# Extra regular expressions to reject in commit and PR text (AI attribution is built in).
+attribution_patterns = []
+
+# Item types. campaign, issue and decision are built in. You can override their
+# fields here, or switch one off (for example when issues live in GitHub Issues):
+#
+# [types.issue]
+# enabled = false
+# kinds = ["bug", "task", "debt", "question", "data"]
+#
+# Declare your own types. dir and prefix are required; statuses default to
+# ["open", "done"] with "done" closed.
+#
+# [types.comm]
+# dir = "comms"
+# prefix = "COMM"
+# statuses = ["draft", "sent", "answered"]
+# closed = ["answered"]

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installed by track: guards the default branch and lints {{tdir}}/ when it is staged.
+# Bypass once, only if you must: git commit --no-verify
+root=$(git rev-parse --show-toplevel) || exit 1
+exec sh "$root/{{tdir}}/bin/track" precommit

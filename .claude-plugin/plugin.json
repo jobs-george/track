@@ -1,0 +1,17 @@
+{
+  "name": "track",
+  "description": "Plain-file working memory for agent projects: session-start status, resume and handoff skills, and a guard against AI attribution in commits and PRs. Calls the project's own tracking/bin/track.",
+  "author": {
+    "name": "jobs-george",
+    "url": "https://github.com/jobs-george"
+  },
+  "homepage": "https://github.com/jobs-george/track",
+  "repository": "https://github.com/jobs-george/track",
+  "license": "MIT",
+  "keywords": [
+    "tracking",
+    "handoff",
+    "memory",
+    "git"
+  ]
+}
