@@ -228,7 +228,7 @@ class LifecycleTests(TempProject):
 
     def test_external_refs_are_not_checked(self):
         toml = self.tdir / "tracking.toml"
-        toml.write_text(toml.read_text(encoding="utf-8").replace("deliverables = []", 'deliverables = []\nexternal_refs = ["CAMP-2[2-4]"]'),
+        toml.write_text(toml.read_text(encoding="utf-8").replace("external_refs = []", 'external_refs = ["CAMP-2[2-4]"]'),
                         encoding="utf-8")
         notes = self.tdir / "NOTES.md"
         notes.write_text(notes.read_text(encoding="utf-8") + "\nThe sister project's CAMP-23 and CAMP-24; our DEC-0009.\n", encoding="utf-8")
