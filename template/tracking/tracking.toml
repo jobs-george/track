@@ -8,6 +8,10 @@ name = "{{name}}"
 # them are reported by `track lint` as warnings. Glob patterns, relative to the repo root.
 deliverables = []
 # Examples: ["README.md", "reports/**/*.md", "paper/**/*.tex", "docs/**/*.qmd"]
+# IDs that belong to another project (e.g. a sister repository's campaigns), which `track lint`
+# does not check as references. Regular expressions matched against the whole ID.
+external_refs = []
+# Example: ["CAMP-2[2-4]", "ISSUE-03(69|7[0-9]|8[0-6])"]
 
 [git]
 subject = "conventional"   # "conventional" = type(scope): summary; "off" = no subject check

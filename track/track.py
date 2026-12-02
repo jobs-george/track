@@ -294,6 +294,7 @@ class Config:
     name: str
     deliverables: list
     git: dict
+    external_refs: list  # regular expressions: IDs that belong to another project (not checked)
     types: dict  # name -> TypeDef (enabled and disabled)
 
     @property
@@ -358,6 +359,7 @@ def load_config(tdir: Path) -> Config:
     return Config(
         schema=schema, mode=mode, name=project.get("name", ""),
         deliverables=list(project.get("deliverables", [])), git=git,
+        external_refs=list(project.get("external_refs", [])),
         types=build_types(raw.get("types", {})),
     )
 
@@ -868,6 +870,7 @@ def lint(project: Project) -> list[Finding]:
 
     # references
     ref = project.ref_regex()
+    external = [re.compile(rf"(?:{p})") for p in project.cfg.external_refs]
     campaigns = {(i.tdef.prefix, i.num): i for i in project.items if i.tdef.name == "campaign" and not i.error}
     for path in project.tracked_docs():
         try:
@@ -879,6 +882,8 @@ def lint(project: Project) -> list[Finding]:
             key = (match.group(1), int(match.group(2)))
             token = match.group(0)
             if token in reported:
+                continue
+            if any(x.fullmatch(f"{match.group(1)}-{match.group(2)}") for x in external):
                 continue
             if key not in index:
                 reported.add(token)

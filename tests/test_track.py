@@ -226,6 +226,17 @@ class LifecycleTests(TempProject):
         self.assertIn("unknown phase CAMP-01/P7", out)
         self.assertIn("unknown item DEC-0009", out)
 
+    def test_external_refs_are_not_checked(self):
+        toml = self.tdir / "tracking.toml"
+        toml.write_text(toml.read_text(encoding="utf-8").replace("deliverables = []", 'deliverables = []\nexternal_refs = ["CAMP-2[2-4]"]'),
+                        encoding="utf-8")
+        notes = self.tdir / "NOTES.md"
+        notes.write_text(notes.read_text(encoding="utf-8") + "\nThe sister project's CAMP-23 and CAMP-24; our DEC-0009.\n", encoding="utf-8")
+        out = self.lint_messages()
+        self.assertNotIn("CAMP-23", out)
+        self.assertNotIn("CAMP-24", out)
+        self.assertIn("unknown item DEC-0009", out)
+
     def test_aliases_resolve_and_reserve_numbers(self):
         self.track("new", "issue", "migrated", "aliases=[ISSUE-0040]")
         self.assertIn("ISSUE-0041", self.track("new", "issue", "next").stdout)
