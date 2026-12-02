@@ -410,7 +410,7 @@ class Handoff:
 class Project:
     def __init__(self, tdir: Path):
         self.tdir = tdir.resolve()
-        self.root = self.tdir.parent
+        self.root = project_root(self.tdir)
         self.cfg = load_config(self.tdir)
         self.items: list[Item] = []
         self.handoffs: list[Handoff] = []
@@ -627,6 +627,19 @@ def git(root: Path, *args: str) -> tuple[int, str]:
     except FileNotFoundError:
         return 127, ""
     return proc.returncode, proc.stdout.strip()
+
+
+def project_root(tdir: Path) -> Path:
+    """The repository root: git's top level when the tracking folder is inside one, else the folder's parent.
+
+    A tracking folder may sit below the root (`init --dir docs/tracking`), so its parent is not always the root.
+    """
+    code, top = git(tdir, "rev-parse", "--show-toplevel")
+    if code == 0 and top:
+        root = Path(top).resolve()
+        if root == tdir or root in tdir.parents:
+            return root
+    return tdir.parent
 
 
 def is_git_repo(root: Path) -> bool:
