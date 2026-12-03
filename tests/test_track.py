@@ -226,6 +226,17 @@ class LifecycleTests(TempProject):
         self.assertIn("unknown phase CAMP-01/P7", out)
         self.assertIn("unknown item DEC-0009", out)
 
+    def test_external_refs_are_not_checked(self):
+        toml = self.tdir / "tracking.toml"
+        toml.write_text(toml.read_text(encoding="utf-8").replace("external_refs = []", 'external_refs = ["CAMP-2[2-4]"]'),
+                        encoding="utf-8")
+        notes = self.tdir / "NOTES.md"
+        notes.write_text(notes.read_text(encoding="utf-8") + "\nThe sister project's CAMP-23 and CAMP-24; our DEC-0009.\n", encoding="utf-8")
+        out = self.lint_messages()
+        self.assertNotIn("CAMP-23", out)
+        self.assertNotIn("CAMP-24", out)
+        self.assertIn("unknown item DEC-0009", out)
+
     def test_aliases_resolve_and_reserve_numbers(self):
         self.track("new", "issue", "migrated", "aliases=[ISSUE-0040]")
         self.assertIn("ISSUE-0041", self.track("new", "issue", "next").stdout)
@@ -442,6 +453,46 @@ class GitTests(TempProject):
         self.assertIn("git hooks are not active", self.track("status").stdout)
         self.track("init", "--hooks-only")
         self.assertNotIn("git hooks are not active", self.track("status").stdout)
+
+
+class NestedDirTests(TempProject):
+    """A tracking folder below the repository root (`init --dir docs/tracking`)."""
+
+    init_args = ("--dir", "docs/tracking")
+
+    def setUp(self):
+        super().setUp()
+        self.tdir = self.root / "docs" / "tracking"
+        self.env = {"TRACK_DIR": str(self.tdir)}
+
+    def track(self, *args, ok=True, **kw):
+        return super().track(*args, ok=ok, env=self.env, **kw)
+
+    def lint_messages(self):
+        return run(self.root, "lint", env=self.env).stdout
+
+    def test_root_is_the_repository(self):
+        status = self.track("status").stdout
+        self.assertNotIn("git hooks are not active", status)
+        self.assertIn("docs/tracking/BOARD.md", status)
+
+    def test_deliverables_resolve_from_the_root(self):
+        toml = self.tdir / "tracking.toml"
+        toml.write_text(toml.read_text(encoding="utf-8").replace("deliverables = []", 'deliverables = ["README.md"]'),
+                        encoding="utf-8")
+        (self.root / "README.md").write_text("See CAMP-02.\n", encoding="utf-8")
+        (self.root / "docs" / "README.md").write_text("Nothing internal.\n", encoding="utf-8")
+        self.assertIn("README.md: deliverable mentions internal IDs (CAMP-02)", self.lint_messages())
+
+    def test_precommit_lints_staged_tracking_files(self):
+        git(self.root, "switch", "-q", "-c", "chore/x")
+        bad = self.tdir / "issues" / "ISSUE-0001-bad.md"
+        bad.parent.mkdir(parents=True, exist_ok=True)
+        bad.write_text("---\nid: ISSUE-0001\ntitle: bad\ntype: bug\nstatus: nonsense\nopened: 2026-01-01\n---\n", encoding="utf-8")
+        git(self.root, "add", "-A")
+        result = run(self.root, "precommit", env=self.env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("status 'nonsense'", result.stderr)
 
 
 class LocalModeTests(TempProject):

@@ -294,6 +294,7 @@ class Config:
     name: str
     deliverables: list
     git: dict
+    external_refs: list  # regular expressions: IDs that belong to another project (not checked)
     types: dict  # name -> TypeDef (enabled and disabled)
 
     @property
@@ -358,6 +359,7 @@ def load_config(tdir: Path) -> Config:
     return Config(
         schema=schema, mode=mode, name=project.get("name", ""),
         deliverables=list(project.get("deliverables", [])), git=git,
+        external_refs=list(project.get("external_refs", [])),
         types=build_types(raw.get("types", {})),
     )
 
@@ -408,7 +410,7 @@ class Handoff:
 class Project:
     def __init__(self, tdir: Path):
         self.tdir = tdir.resolve()
-        self.root = self.tdir.parent
+        self.root = project_root(self.tdir)
         self.cfg = load_config(self.tdir)
         self.items: list[Item] = []
         self.handoffs: list[Handoff] = []
@@ -625,6 +627,19 @@ def git(root: Path, *args: str) -> tuple[int, str]:
     except FileNotFoundError:
         return 127, ""
     return proc.returncode, proc.stdout.strip()
+
+
+def project_root(tdir: Path) -> Path:
+    """The repository root: git's top level when the tracking folder is inside one, else the folder's parent.
+
+    A tracking folder may sit below the root (`init --dir docs/tracking`), so its parent is not always the root.
+    """
+    code, top = git(tdir, "rev-parse", "--show-toplevel")
+    if code == 0 and top:
+        root = Path(top).resolve()
+        if root == tdir or root in tdir.parents:
+            return root
+    return tdir.parent
 
 
 def is_git_repo(root: Path) -> bool:
@@ -868,6 +883,7 @@ def lint(project: Project) -> list[Finding]:
 
     # references
     ref = project.ref_regex()
+    external = [re.compile(rf"(?:{p})") for p in project.cfg.external_refs]
     campaigns = {(i.tdef.prefix, i.num): i for i in project.items if i.tdef.name == "campaign" and not i.error}
     for path in project.tracked_docs():
         try:
@@ -879,6 +895,8 @@ def lint(project: Project) -> list[Finding]:
             key = (match.group(1), int(match.group(2)))
             token = match.group(0)
             if token in reported:
+                continue
+            if any(x.fullmatch(f"{match.group(1)}-{match.group(2)}") for x in external):
                 continue
             if key not in index:
                 reported.add(token)
